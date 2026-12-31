@@ -638,13 +638,20 @@
       resetNoButtonPosition();
 
       if (state.stepIndex === 0) {
-        showToast('เย้! ไปข้อต่อไปกันเลย 💕');
+        showToast('ส่งคำตอบ "เป็นน" แล้ว ไปข้อต่อไปกันเลย 💕');
+        const sendPromise = sendToFormspree(payload);
+
         setTimeout(() => {
           state.stepIndex = 1;
           state.isSubmitting = false;
           btnYes.disabled = false;
           renderStep();
         }, 320);
+
+        const ok = await sendPromise;
+        if (!ok) {
+          console.warn('Formspree request for step 1 did not confirm OK.');
+        }
       } else {
         // Hide quiz card, show celebration
         quizCard.classList.add('hidden');
@@ -664,12 +671,8 @@
         submitStatus.textContent = 'กำลังส่งคำตอบไปที่ Formspree...';
 
         const ok = await sendToFormspree({
-          page1_answer: STEPS[0].yesText,
-          page1_no_clicks: state.noCounts[0],
-          page2_answer: step.yesText,
-          page2_no_clicks: state.noCounts[1],
+          ...payload,
           total_dodge_clicks: totalDodges,
-          submitted_at: payload.submitted_at,
         });
 
         if (ok) {
